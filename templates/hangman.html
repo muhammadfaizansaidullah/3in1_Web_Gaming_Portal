@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Hangman</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="world-hangman">
+    <div class="container">
+        <nav class="topbar">
+            <a href="/" class="brand">🎮 <span>ARCADE</span></a>
+            <div class="nav-links"><a href="/">Home</a><a href="/rps">RPS</a><a href="/guess">Guess #</a><a href="/hangman" class="active">Hangman</a></div>
+            <div class="user-pill">👤 <span id="navUser">Player</span></div>
+        </nav>
+
+        <div class="card" style="background:#faf5ff;">
+            <h2 style="margin:0;">🔤 Hangman</h2>
+            <form method="POST" class="form-row" style="margin-top:10px;">
+                <input type="hidden" name="action" value="start">
+                <input type="hidden" id="pField" name="player_name" value="{{ game.player_name if game else 'Player 1' }}">
+                <select name="category" style="flex:1;">{% for cat in categories %}<option value="{{ cat }}" {% if game and game.category == cat %}selected{% endif %}>{{ cat }}</option>{% endfor %}</select>
+                <button type="submit" class="btn" style="background:#9333ea;">{{ 'New Word' if game else 'Start Game' }}</button>
+            </form>
+
+            {% if game %}
+            <div class="alert {% if game.result == 'Win' %}alert-win{% elif game.result == 'Lose' %}alert-lose{% endif %}">{{ game.message }} | Lives: {{ game.lives }}/6</div>
+            <div class="hm-layout">
+                <svg width="110" height="130" stroke="#1e293b" stroke-width="4" fill="none">
+                    <line x1="15" y1="120" x2="95" y2="120"/><line x1="30" y1="120" x2="30" y2="15"/><line x1="30" y1="15" x2="80" y2="15"/><line x1="80" y1="15" x2="80" y2="28"/>
+                    {% if game.lives <= 5 %}<circle cx="80" cy="40" r="11" stroke="#db2777"/>{% endif %}
+                    {% if game.lives <= 4 %}<line x1="80" y1="51" x2="80" y2="85" stroke="#db2777"/>{% endif %}
+                    {% if game.lives <= 3 %}<line x1="80" y1="60" x2="60" y2="75" stroke="#db2777"/>{% endif %}
+                    {% if game.lives <= 2 %}<line x1="80" y1="60" x2="100" y2="75" stroke="#db2777"/>{% endif %}
+                    {% if game.lives <= 1 %}<line x1="80" y1="85" x2="65" y2="108" stroke="#db2777"/>{% endif %}
+                    {% if game.lives == 0 %}<line x1="80" y1="85" x2="95" y2="108" stroke="#db2777"/>{% endif %}
+                </svg>
+                <div style="flex:1;">
+                    <div class="tiles-wrap">{% for ch in game.display %}<div class="tile {% if ch == '_' %}tile-empty{% endif %}">{{ '' if ch == '_' else ch }}</div>{% endfor %}</div>
+                    {% if not game.game_over %}
+                    <form id="hmForm" method="POST" style="display:flex; flex-wrap:wrap; gap:5px; justify-content:center; max-width:430px; margin:auto;">
+                        <input type="hidden" name="action" value="guess">
+                        <input type="hidden" id="letIn" name="letter" value="">
+                        {% for ch in "ABCDEFGHIJKLMNOPQRSTUVWXYZ" %}
+                        <button type="submit" onclick="document.getElementById('letIn').value='{{ ch }}'" class="btn" style="padding:6px 10px; font-size:13px; background:{% if ch.lower() in game.guessed_letters %}#cbd5e1{% else %}#6366f1{% endif %};" {% if ch.lower() in game.guessed_letters %}disabled{% endif %}>{{ ch }}</button>
+                        {% endfor %}
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="card" style="background:#faf5ff;">
+            <h3 style="margin:0 0 6px;">Recent Scores</h3>
+            <table><thead><tr><th>Player</th><th>Category</th><th>Word</th><th>Lives</th><th>Result</th></tr></thead>
+            <tbody>{% for r in scores %}<tr><td><b>{{ r.player_name }}</b></td><td>{{ r.category }}</td><td style="text-transform:uppercase; font-weight:800;">{{ r.word }}</td><td>{{ r.lives_left }}/6</td><td><span class="badge {% if r.result == 'Win' %}badge-win{% else %}badge-lose{% endif %}">{{ r.result }}</span></td></tr>{% endfor %}</tbody></table>
+        </div>
+    </div>
+    <script>
+        const p = localStorage.getItem("arcade_player_v2"); if (p) { document.getElementById("navUser").innerText = p; document.getElementById("pField").value = p; }
+        document.addEventListener("keydown", e => { const k = e.key.toUpperCase(); if (/^[A-Z]$/.test(k) && document.getElementById("hmForm")) { document.getElementById("letIn").value = k; document.getElementById("hmForm").submit(); } });
+    </script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Arcade Portal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div id="gate" class="gate">
+        <div class="gate-box">
+            <div style="font-size:2.8rem;">🎮</div>
+            <h2 style="margin:6px 0 4px;">Welcome Player!</h2>
+            <p style="color:#475569; margin-bottom:16px;">Enter your name to enter the Arcade</p>
+            <form onsubmit="goPlay(event)">
+                <input type="text" id="nameIn" placeholder="Your Name..." required style="width:86%; margin-bottom:12px; text-align:center;">
+                <button type="submit" class="btn" style="width:100%;">Start Playing →</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="container lobby-page">
+        <nav class="topbar">
+            <a href="/" class="brand">🎮 <span>ARCADE</span></a>
+            <div class="nav-links"><a href="/" class="active">Home</a><a href="/rps">RPS</a><a href="/guess">Guess #</a><a href="/hangman">Hangman</a></div>
+            <div class="user-pill">👤 <span id="uTag">Player</span> <a href="#" onclick="resetName()" style="color:#bae6fd; margin-left:6px; font-size:11px;">(Change Name)</a></div>
+        </nav>
+
+        <div class="lobby-grid">
+            <a href="/rps" class="game-box" style="background:linear-gradient(160deg,#e0f2fe,#dbeafe);"><div style="font-size:3.6rem;">✊✋✌️</div><div><h2 style="margin:0 0 8px;">Rock Paper Scissors</h2><p style="color:#334155; font-weight:600;">Play against the CPU.</p></div><span class="btn" style="background:linear-gradient(135deg,#0284c7,#2563eb);">Play →</span></a>
+            <a href="/guess" class="game-box" style="background:linear-gradient(160deg,#d1fae5,#ccfbf1);"><div style="font-size:3.6rem;">🎯🔢</div><div><h2 style="margin:0 0 8px;">Number Guessing</h2><p style="color:#334155; font-weight:600;">Guess the number from 1 to 100.</p></div><span class="btn" style="background:linear-gradient(135deg,#059669,#0d9488);">Play →</span></a>
+            <a href="/hangman" class="game-box" style="background:linear-gradient(160deg,#ede9fe,#f3e8ff);"><div style="font-size:3.6rem;">🔤🪢</div><div><h2 style="margin:0 0 8px;">Hangman</h2><p style="color:#334155; font-weight:600;">Guess the hidden word.</p></div><span class="btn" style="background:linear-gradient(135deg,#6366f1,#7c3aed);">Play →</span></a>
+        </div>
+    </div>
+
+    <script>
+        const p = localStorage.getItem("arcade_player_v2");
+        if (p) { document.getElementById("gate").style.display = "none"; document.getElementById("uTag").innerText = p; }
+        function goPlay(e) { e.preventDefault(); const n = document.getElementById("nameIn").value.trim(); if (n) { localStorage.setItem("arcade_player_v2", n); location.reload(); } }
+        function resetName() { localStorage.removeItem("arcade_player_v2"); location.reload(); }
+    </script>
+</body>
+</html>

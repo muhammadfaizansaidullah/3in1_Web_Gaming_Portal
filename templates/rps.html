@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Rock Paper Scissors</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="world-rps">
+    <div class="container">
+        <nav class="topbar">
+            <a href="/" class="brand">🎮 <span>ARCADE</span></a>
+            <div class="nav-links"><a href="/">Home</a><a href="/rps" class="active">RPS</a><a href="/guess">Guess #</a><a href="/hangman">Hangman</a></div>
+            <div class="user-pill">👤 <span id="navUser">Player</span></div>
+        </nav>
+
+        <div class="card" style="background:rgba(255,255,255,0.92);">
+            <h2 style="margin:0;">✊ Rock Paper Scissors</h2>
+            <form method="POST">
+                <input type="hidden" id="pField" name="player_name" value="{{ player_name }}">
+                <div class="rps-deck">
+                    <button type="submit" name="choice" value="0" class="weapon-btn" style="background:linear-gradient(135deg,#0284c7,#2563eb);"><div style="font-size:2.3rem;">✊</div>ROCK</button>
+                    <button type="submit" name="choice" value="1" class="weapon-btn" style="background:linear-gradient(135deg,#4f46e5,#7c3aed);"><div style="font-size:2.3rem;">✋</div>PAPER</button>
+                    <button type="submit" name="choice" value="2" class="weapon-btn" style="background:linear-gradient(135deg,#0d9488,#059669);"><div style="font-size:2.3rem;">✌️</div>SCISSORS</button>
+                </div>
+            </form>
+
+            {% if result %}
+            {% set icons = {'Rock': '✊', 'Paper': '✋', 'Scissors': '✌️'} %}
+            <div class="vs-banner" style="background:linear-gradient(135deg,#eff6ff,#eef2ff);">
+                <div><small style="font-weight:800; color:#475569;">YOU</small><div style="font-size:2.6rem; margin:4px 0;">{{ icons.get(result.user_choice, '✊') }}</div><b>{{ result.user_choice }}</b></div>
+                <div style="background:linear-gradient(135deg,#4f46e5,#0284c7); color:#fff; padding:6px 14px; border-radius:12px; font-weight:900;">VS</div>
+                <div><small style="font-weight:800; color:#475569;">CPU</small><div style="font-size:2.6rem; margin:4px 0;">{{ icons.get(result.computer_choice, '✌️') }}</div><b>{{ result.computer_choice }}</b></div>
+            </div>
+            <div class="alert {% if 'win' in result.result.lower() %}alert-win{% elif 'lose' in result.result.lower() %}alert-lose{% else %}alert-draw{% endif %}">{{ result.result }}</div>
+            {% endif %}
+        </div>
+
+        <div class="card" style="background:rgba(255,255,255,0.92);">
+            <h3 style="margin:0 0 6px;">Recent Scores</h3>
+            <table><thead><tr><th>Player</th><th>You</th><th>CPU</th><th>Result</th></tr></thead>
+            <tbody>{% for r in scores %}<tr><td><b>{{ r.player_name }}</b></td><td>{{ r.user_choice }}</td><td>{{ r.computer_choice }}</td><td><span class="badge {% if 'win' in r.result.lower() %}badge-win{% elif 'lose' in r.result.lower() %}badge-lose{% else %}badge-draw{% endif %}">{{ r.result }}</span></td></tr>{% endfor %}</tbody></table>
+        </div>
+    </div>
+    <script>const p = localStorage.getItem("arcade_player_v2"); if (p) { document.getElementById("navUser").innerText = p; document.getElementById("pField").value = p; }</script>
+</body>
+</html>

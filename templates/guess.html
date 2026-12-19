@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Number Guessing</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="world-guess">
+    <div class="container">
+        <nav class="topbar">
+            <a href="/" class="brand">🎮 <span>ARCADE</span></a>
+            <div class="nav-links"><a href="/">Home</a><a href="/rps">RPS</a><a href="/guess" class="active">Guess #</a><a href="/hangman">Hangman</a></div>
+            <div class="user-pill">👤 <span id="navUser">Player</span></div>
+        </nav>
+
+        <div class="card" style="background:#ecfdf5;">
+            <div class="card-header"><h2 style="margin:0;">🎯 Number Guessing (1–100)</h2></div>
+            <form method="POST" class="form-row" style="margin-top:10px;">
+                <input type="hidden" name="action" value="start">
+                <input type="hidden" id="pField" name="player_name" value="{{ game.player_name if game else 'Player 1' }}">
+                <select name="difficulty" style="flex:1;"><option value="easy" {% if game and game.difficulty == 'easy' %}selected{% endif %}>Easy (10 Turns)</option><option value="hard" {% if game and game.difficulty == 'hard' %}selected{% endif %}>Hard (5 Turns)</option></select>
+                <button type="submit" class="btn" style="background:#059669;">{{ 'Restart' if game else 'Start Game' }}</button>
+            </form>
+
+            {% if game %}
+            <div class="vault-panel">
+                <div style="font-weight:800;">Turns Left: {{ game.turns }}</div>
+                <h3 style="margin:8px 0 12px;">{{ game.message }}</h3>
+                {% if not game.game_over %}
+                <form method="POST" style="display:flex; gap:10px; justify-content:center;">
+                    <input type="hidden" name="action" value="guess">
+                    <input type="number" id="gIn" name="user_guess" min="1" max="100" placeholder="1-100" autofocus required style="width:95px; text-align:center;">
+                    <button type="submit" class="btn" style="background:#2563eb;">Guess</button>
+                </form>
+                <div style="display:flex; gap:8px; justify-content:center; margin-top:10px;">{% for n in [10, 25, 50, 75, 90] %}<button type="button" class="chip" onclick="document.getElementById('gIn').value={{ n }}">{{ n }}</button>{% endfor %}</div>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="card" style="background:#ecfdf5;">
+            <h3 style="margin:0 0 6px;">Recent Scores</h3>
+            <table><thead><tr><th>Player</th><th>Mode</th><th>Number</th><th>Turns</th><th>Result</th></tr></thead>
+            <tbody>{% for r in scores %}<tr><td><b>{{ r.player_name }}</b></td><td>{{ r.difficulty }}</td><td><b>{{ r.answer }}</b></td><td>{{ r.turns_left }}</td><td><span class="badge {% if r.result == 'Win' %}badge-win{% else %}badge-lose{% endif %}">{{ r.result }}</span></td></tr>{% endfor %}</tbody></table>
+        </div>
+    </div>
+    <script>const p = localStorage.getItem("arcade_player_v2"); if (p) { document.getElementById("navUser").innerText = p; document.getElementById("pField").value = p; }</script>
+</body>
+</html>
